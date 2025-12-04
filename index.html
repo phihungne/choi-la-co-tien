@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Game Bắt Icon Có Tiền Real🤑🤑 </title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+    font-family: Arial, sans-serif;
+    height:100vh;
+    overflow:hidden;
+    background: linear-gradient(135deg, #ffd6e0, #ff99b3);
+    background-size: 400% 400%;
+    animation: gradientBG 10s ease infinite;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+}
+@keyframes gradientBG{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+#loginDiv, #gameDiv{margin-top:20px; text-align:center;}
+#gameArea{
+    position:relative;
+    width:100%;
+    height:60vh;
+    overflow:hidden;
+    border:2px solid #ff99b3;
+    border-radius:15px;
+    margin-top:20px;
+}
+.icon{
+    position:absolute;
+    font-size:40px;
+    cursor:pointer;
+    user-select:none;
+}
+#scoreBox, #healthBox{
+    margin-top:15px;
+    text-align:center;
+    font-size:20px;
+}
+#healthBar{
+    width:200px;
+    height:25px;
+    border:2px solid #ff99b3;
+    border-radius:12px;
+    background:#fff;
+    margin:10px auto;
+    overflow:hidden;
+}
+#healthInner{
+    width:100%;
+    height:100%;
+    background:#ff4d6d;
+    transition:width 0.3s ease;
+}
+/* Modal cửa hàng */
+#shopModal{
+    display:none;
+    position:fixed;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    width:80%;
+    max-width:400px;
+    background:#fff0f5;
+    border:2px solid #ff99b3;
+    border-radius:15px;
+    padding:15px;
+    z-index:1000;
+    box-shadow:0 0 15px rgba(0,0,0,0.3);
+}
+#shopModal h3{margin-bottom:10px; color:#ff4d6d;}
+.shopItem{
+    border:1px solid #ff99b3;
+    border-radius:10px;
+    padding:5px;
+    margin:5px;
+    display:inline-block;
+    cursor:pointer;
+    background:#fff0f5;
+    transition:0.3s;
+}
+.shopItem:hover{transform:scale(1.05);}
+#closeShop{
+    position:absolute;
+    top:5px; right:10px;
+    font-size:20px;
+    cursor:pointer;
+    color:#ff4d6d;
+    font-weight:bold;
+}
+#signature{
+    position:fixed;
+    bottom:10px;
+    right:10px;
+    font-size:20px;
+    font-weight:bold;
+    color:#ff4d6d;
+    text-shadow: 0 0 5px #ff99b3, 0 0 10px #ff4d6d;
+    animation: glow 2s infinite alternate;
+}
+@keyframes glow{
+    0%{text-shadow: 0 0 5px #ff99b3, 0 0 10px #ff4d6d;}
+    100%{text-shadow: 0 0 20px #ff99b3, 0 0 30px #ff4d6d;}
+}
+button{
+    padding:8px 15px;
+    border:none;
+    border-radius:8px;
+    background:#ff5fa2;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+button:hover{transform:scale(1.05);}
+</style>
+</head>
+<body>
+
+<div id="loginDiv">
+<h2 style="color:#ff4d6d;">Nhập tên bạn để bắt đầu 🎮</h2>
+<input type="text" id="playerName" placeholder="Nhập tên của bạn" style="padding:10px; border-radius:10px; border:1px solid #ff99b3;">
+<button id="loginBtn">Vào Game</button>
+</div>
+
+<div id="gameDiv" style="display:none;">
+<h2 style="color:#ff4d6d;">Mini Game Bắt Icon 💖</h2>
+<div id="gameArea"></div>
+<div id="scoreBox">Điểm: 0</div>
+<div id="healthBox">
+    Máu:
+    <div id="healthBar">
+        <div id="healthInner"></div>
+    </div>
+</div>
+
+<button id="openShopBtn">Mở Cửa Hàng 🛒</button>
+<button id="exchangeBtn">Đổi điểm lấy tiền mặt 💰</button>
+</div>
+
+<!-- Modal cửa hàng -->
+<div id="shopModal">
+    <span id="closeShop">❌</span>
+    <h3>Cửa hàng 🛒</h3>
+    <div id="shopItemsContainer"></div>
+</div>
+
+<div id="signature">by Hùng 💖</div>
+
+<script>
+// ==== Biến game ====
+const loginDiv = document.getElementById("loginDiv");
+const gameDiv = document.getElementById("gameDiv");
+const loginBtn = document.getElementById("loginBtn");
+const playerNameInput = document.getElementById("playerName");
+
+const gameArea = document.getElementById("gameArea");
+const scoreBox = document.getElementById("scoreBox");
+const healthInner = document.getElementById("healthInner");
+
+const shopModal = document.getElementById("shopModal");
+const shopItemsContainer = document.getElementById("shopItemsContainer");
+const openShopBtn = document.getElementById("openShopBtn");
+const closeShopBtn = document.getElementById("closeShop");
+
+const exchangeBtn = document.getElementById("exchangeBtn");
+
+let playerName = "";
+let score = 0;
+let health = 3;
+let isPlaying = false;
+let gameInterval;
+
+// ==== Login ====
+loginBtn.onclick = function(){
+    const name = playerNameInput.value.trim();
+    if(!name){alert("Nhập tên bạn nhé!"); return;}
+    playerName = name;
+    const data = JSON.parse(localStorage.getItem(playerName));
+    if(data){
+        score = data.score || 0;
+        health = data.health || 3;
+    }else{
+        score = 0; health = 3;
+    }
+    startGame();
+}
+
+// ==== Bắt đầu game ====
+function startGame(){
+    loginDiv.style.display="none";
+    gameDiv.style.display="block";
+    scoreBox.textContent = "Điểm: "+score;
+    healthInner.style.width = (health/3*100)+"%";
+    isPlaying = true;
+    gameInterval = setInterval(createIcon, 800);
+    initShop();
+}
+
+// ==== Tạo icon rơi ====
+function createIcon(){
+    if(!isPlaying) return;
+    const icon = document.createElement("div");
+    icon.classList.add("icon");
+    const icons = ["❤️","⭐","💖"];
+    icon.textContent = icons[Math.floor(Math.random()*icons.length)];
+    icon.style.left = Math.random()*(gameArea.clientWidth-40) + "px";
+    icon.style.top = "-40px";
+    gameArea.appendChild(icon);
+
+    let fallSpeed = 2 + Math.random()*3;
+    function fall(){
+        if(!isPlaying){icon.remove(); return;}
+        let top = parseFloat(icon.style.top);
+        if(top > gameArea.clientHeight){
+            if(icon.parentElement){ // chỉ trừ máu nếu chưa bấm
+                icon.remove(); 
+                loseHealth(); 
+            }
+            return;
+        }
+        icon.style.top = top + fallSpeed + "px";
+        requestAnimationFrame(fall);
+    }
+    fall();
+
+    icon.onclick = function(e){
+        if(!isPlaying) return;
+        score++;
+        updateScore();
+        createFlyingIcon(icon.textContent, icon.offsetLeft, icon.offsetTop);
+        if(icon.parentElement) icon.remove();
+        e.stopPropagation();
+    }
+}
+
+function createFlyingIcon(char,x,y){
+    const fly = document.createElement("div");
+    fly.textContent = char;
+    fly.style.position="absolute";
+    fly.style.left=x+"px";
+    fly.style.top=y+"px";
+    fly.style.fontSize="30px";
+    fly.style.transition="all 0.8s ease-out";
+    fly.style.zIndex=1000;
+    document.body.appendChild(fly);
+    setTimeout(()=>{
+        fly.style.top=(y-80)+"px";
+        fly.style.opacity=0;
+    },10);
+    setTimeout(()=>fly.remove(),800);
+}
+
+function loseHealth(){
+    health--;
+    healthInner.style.width=(health/3*100)+"%";
+    if(health<=0) endGame();
+}
+
+function endGame(){
+    isPlaying=false;
+    clearInterval(gameInterval);
+    alert("Game kết thúc! Bạn được "+score+" điểm.");
+    saveData();
+    // Nút chơi lại
+    const replayBtn = document.createElement("button");
+    replayBtn.textContent="Chơi lại 🔄";
+    replayBtn.onclick=()=>{
+        replayBtn.remove();
+        score=0; health=3;
+        scoreBox.textContent="Điểm: 0";
+        healthInner.style.width="100%";
+        isPlaying=true;
+        gameInterval=setInterval(createIcon,800);
+    };
+    gameDiv.appendChild(replayBtn);
+}
+
+// ==== Lưu điểm vào LocalStorage ====
+function saveData(){
+    localStorage.setItem(playerName, JSON.stringify({score:score, health:health}));
+}
+
+// ==== Cửa hàng ====
+const shopItems = [
+    {name:"10k điểm", cost:10000, effect:()=>{score+=10000; updateScore();}},
+    {name:"20k điểm", cost:20000, effect:()=>{score+=20000; updateScore();}},
+    {name:"Icon mới", cost:100, effect:()=>{alert("Icon mới cực cute!");}},
+    {name:"Hồi 1 mạng máu", cost:50, effect:()=>{health=Math.min(3,health+1); healthInner.style.width=(health/3*100)+"%";}},
+    {name:"Tốc độ icon chậm", cost:80, effect:()=>{alert("Icon rơi chậm hơn 50% trong 10s!");}},
+    {name:"Điểm x2", cost:150, effect:()=>{alert("Điểm x2 trong 10s!");}},
+    {name:"Icon màu neon", cost:120, effect:()=>{alert("Icon màu neon + glow!");}},
+    {name:"Confetti khi click", cost:60, effect:()=>{alert("Confetti cute!");}},
+    {name:"Icon lửa bay", cost:200, effect:()=>{alert("Icon bay kèm lửa!");}},
+    {name:"Bonus 30 giây chơi", cost:100, effect:()=>{alert("Thêm 30 giây chơi!");}}
+];
+
+function initShop(){
+    shopItemsContainer.innerHTML="";
+    shopItems.forEach((item,i)=>{
+        const div=document.createElement("div");
+        div.classList.add("shopItem");
+        div.textContent=item.name+" - "+item.cost+" điểm";
+        div.onclick=()=>{
+            if(score>=item.cost){
+                score-=item.cost;
+                updateScore();
+                item.effect();
+            }else{
+                alert("Không đủ điểm 😢");
+            }
+        };
+        shopItemsContainer.appendChild(div);
+    });
+}
+
+// ==== Open/Close shop ====
+openShopBtn.onclick = ()=>shopModal.style.display="block";
+closeShopBtn.onclick = ()=>shopModal.style.display="none";
+
+function updateScore(){
+    scoreBox.textContent="Điểm: "+score;
+    saveData();
+}
+
+// ==== Đổi tiền mặt ảo ====
+exchangeBtn.onclick = function(){
+    if(score>=10000){
+        let money = Math.floor(score/10000)*10000;
+        score -= money;
+        updateScore();
+        alert("Bạn vừa đổi "+money+" điểm nhận "+money+" VNĐ tiền mặt! Liên hệ Hùng để nhận nhé 💖");
+    }else{
+        alert("Chưa đủ điểm để đổi tiền mặt 😢");
+    }
+}
+</script>
+
+</body>
+</html>
